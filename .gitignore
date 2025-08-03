@@ -1,0 +1,8 @@
+cat <<EOF >> .gitignore
+# Terraform
+**/.terraform/
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform.lock.hcl
+**/tfplan
+EOF

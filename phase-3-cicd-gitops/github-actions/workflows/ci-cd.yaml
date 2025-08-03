@@ -1,0 +1,35 @@
+name: CI/CD to Dev
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Kubeconfig
+        run: |
+          echo "${{ secrets.KUBECONFIG_DEV }}" > kubeconfig
+        env:
+          KUBECONFIG: ${{ github.workspace }}/kubeconfig
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+
+      - name: Deploy to Dev Namespace using Kustomize
+        run: |
+          kubectl apply -k argocd/bootstrap/overlays/dev
+        env:
+          KUBECONFIG: ${{ github.workspace }}/kubeconfig

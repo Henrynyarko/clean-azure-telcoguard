@@ -1,0 +1,14 @@
+replicaCount: 2
+
+image:
+  repository: sample-app
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+resources: {}
+

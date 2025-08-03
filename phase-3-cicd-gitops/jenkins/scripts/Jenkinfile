@@ -1,0 +1,39 @@
+    pipeline {
+    agent any
+
+    environment {
+        IMAGE_NAME = "ghcr.io/${env.GITHUB_REPOSITORY}:${env.GIT_COMMIT}"
+        NAMESPACE = "default"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'chmod +x jenkins/scripts/build.sh && jenkins/scripts/build.sh'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                withKubeConfig([credentialsId: 'kubeconfig-dev']) {
+                    sh 'chmod +x jenkins/scripts/deploy.sh && jenkins/scripts/deploy.sh'
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo '✅ Deployment Successful'
+        }
+        failure {
+            echo '❌ Deployment Failed'
+        }
+    }
+}
